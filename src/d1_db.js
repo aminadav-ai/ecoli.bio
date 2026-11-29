@@ -2,7 +2,7 @@
 // Cloudflare D1 (SQLite) database helper functions
 
 // Limit of registered users allowed to log in (can be updated for debugging, e.g. "MAX_USERS_LIMIT = 2")
-export const MAX_USERS_LIMIT = 100;
+export const MAX_USERS_LIMIT = 30;
 
 // Helper to get local date string for timezone comparison
 function getLocalDateString(date, timeZone) {
@@ -60,7 +60,7 @@ export async function verifyGoogleTokenAndLogin(db, credential, consentGiven = f
   const isNewUser = !existingUser;
 
   if (isNewUser) {
-    const countRow = await db.prepare('SELECT COUNT(*) as count FROM users').first();
+    const countRow = await db.prepare("SELECT COUNT(*) as count FROM users WHERE email NOT LIKE 'guest:%'").first();
     const currentCount = countRow ? countRow.count : 0;
     if (currentCount >= MAX_USERS_LIMIT) {
       return { limitReached: true };

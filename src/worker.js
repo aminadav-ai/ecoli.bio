@@ -42,7 +42,7 @@ import {
 // AI chat abuse protection (caps Gemini token spend)
 const CHAT_LIMITS = {
   guestPerDay: 10,          // messages per guest IP per UTC day
-  userPerDay: 100,          // messages per registered account per UTC day
+  userPerDay: 30,           // messages per registered account per UTC day
   guestTotalPerDay: 300,    // circuit breaker: all guest messages combined per UTC day
   guestTotalAlertRatio: 0.8, // Telegram alert when this share of guestTotalPerDay is used
   messageChars: 3000,       // regular question (incl. scenario reflection template)
