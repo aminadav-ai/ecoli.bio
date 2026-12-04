@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark">
+  <title>Universal Report | ecoli.bio</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/report/report.css?v=1">
+</head>
+<body>
+  <main id="login-view" class="login-wrap" hidden>
+    <section class="login-card">
+      <div class="login-head">
+        <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="#0b0e16" stroke="#263047" stroke-width="2.5"/>
+          <circle cx="32" cy="24" r="10" fill="#ffffff"/>
+          <rect x="14" y="43" width="36" height="6" rx="3" fill="#ffffff"/>
+        </svg>
+        <div>
+          <h1>Universal Report</h1>
+          <p class="muted">ecoli.bio · owner access only</p>
+        </div>
+      </div>
+      <form id="login-form" class="login-form">
+        <label class="field">
+          <span>Admin password</span>
+          <input id="login-password" type="password" autocomplete="current-password" required autofocus>
+        </label>
+        <p id="login-error" class="err-msg" role="alert" hidden></p>
+        <button id="login-submit" type="submit" class="btn btn-primary">Sign in</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="report-view" class="report-shell" hidden>
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="brand" href="/">
+          <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="2" y="2" width="60" height="60" rx="14" fill="#0b0e16" stroke="#263047" stroke-width="2.5"/>
+            <circle cx="32" cy="24" r="10" fill="#ffffff"/>
+            <rect x="14" y="43" width="36" height="6" rx="3" fill="#ffffff"/>
+          </svg>
+          <span>ecoli.bio</span>
+        </a>
+        <span class="sep">/</span>
+        <strong class="page-title">Universal Report</strong>
+        <span id="today-badge" class="badge-muted"></span>
+      </div>
+      <div class="topbar-right">
+        <label class="ignore-toggle" title="Stores a flag in this browser's localStorage to exclude it from telemetry">
+          <input id="owner-ignore-cb" type="checkbox">
+          <span>Exclude this browser</span>
+        </label>
+        <button id="btn-refresh" type="button" class="btn btn-sm">Refresh</button>
+        <button id="btn-csv" type="button" class="btn btn-sm">Export CSV</button>
+        <button id="btn-prune" type="button" class="btn btn-sm" title="Delete daily visitor hashes older than 90 days (daily action aggregates are preserved)">Prune &gt;90d</button>
+        <button id="btn-logout" type="button" class="btn btn-sm btn-danger">Sign out</button>
+      </div>
+    </header>
+
+    <div class="report-content">
+      <section class="kpi-strip" aria-label="Summary KPIs">
+        <div class="kpi-card">
+          <span class="kpi-label">Uniques</span>
+          <strong id="kpi-uniques" class="kpi-val">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Visits</span>
+          <strong id="kpi-visits" class="kpi-val">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Actions</span>
+          <strong id="kpi-actions" class="kpi-val">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">With actions</span>
+          <strong id="kpi-conv" class="kpi-val">0%</strong>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Grouping configuration">
+        <div class="panel-head">
+          <h2>Groupings (column order left to right)</h2>
+          <button id="btn-reset-layout" type="button" class="btn btn-xs">Reset layout</button>
+        </div>
+        <div id="dim-list" class="dim-list"></div>
+      </section>
+
+      <section class="panel" aria-label="Filters">
+        <div class="panel-head">
+          <h2>Filters</h2>
+          <button id="btn-reset-filters" type="button" class="btn btn-xs">Reset filters</button>
+        </div>
+        <div class="filters-grid">
+          <label class="filter-field">
+            <span>Period / Date</span>
+            <select id="flt-day"></select>
+          </label>
+          <label class="filter-field">
+            <span>Action</span>
+            <select id="flt-action"></select>
+          </label>
+          <label class="filter-field">
+            <span>Country</span>
+            <select id="flt-country"></select>
+          </label>
+          <label class="filter-field">
+            <span>Language</span>
+            <select id="flt-lang"></select>
+          </label>
+          <label class="filter-field">
+            <span>Referrer</span>
+            <select id="flt-referrer"></select>
+          </label>
+        </div>
+      </section>
+
+      <p id="status-msg" class="status-msg" role="status" aria-live="polite"></p>
+
+      <section class="table-panel">
+        <div class="table-scroll">
+          <table id="olap-table" class="olap-table">
+            <thead id="olap-thead"></thead>
+            <tbody id="olap-tbody"></tbody>
+            <tfoot id="olap-tfoot"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <details class="legend-panel">
+        <summary>Action code reference</summary>
+        <div id="action-legend" class="legend-grid"></div>
+      </details>
+    </div>
+  </div>
+
+  <script type="module" src="/report/report.js?v=4"></script>
+</body>
+</html>

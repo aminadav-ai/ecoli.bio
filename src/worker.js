@@ -13,6 +13,16 @@ import {
   solveFba 
 } from './fba_solver_worker.js';
 
+import {
+  handleVisit,
+  handleLogAction,
+  handleReportLogin,
+  handleReportLogout,
+  handleReportStats,
+  handleReportPrune,
+  recordActionInternal,
+} from './report_api.js';
+
 import { 
   getUserByToken, 
   verifyGoogleTokenAndLogin, 
@@ -1220,9 +1230,9 @@ async function trackUserSignup(env, request, email, name) {
   }
 }
 
-// Check if text contains Russian characters
+// Check if text contains Cyrillic characters
 function isRussianText(text) {
-  return /[а-яА-ЯёЁ]/.test(text || '');
+  return /[\u0400-\u04FF]/.test(text || '');
 }
 
 // Translate query and response to Russian using Gemini API
@@ -1394,10 +1404,12 @@ export default {
       const response = await env.ASSETS.fetch(request);
       if (response.status === 200) {
         const newResponse = new Response(response.body, response);
-        if (isStagingDomain) {
+        if (isStagingDomain || url.pathname === '/report' || url.pathname.startsWith('/report/')) {
           newResponse.headers.set('X-Robots-Tag', 'noindex, nofollow');
         }
-        if (url.pathname.startsWith('/assets/')) {
+        if (url.pathname === '/report' || url.pathname.startsWith('/report/')) {
+          newResponse.headers.set('Cache-Control', 'no-store');
+        } else if (url.pathname.startsWith('/assets/')) {
           // Vite hashed assets are immutable and can be cached forever
           newResponse.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
         } else if (
@@ -1435,6 +1447,26 @@ export default {
     }
 
     try {
+      // First-party telemetry & owner-only Universal Report API
+      if (url.pathname === '/api/visit' && request.method === 'POST') {
+        return handleVisit(request, url, env, ctx);
+      }
+      if (url.pathname === '/api/log-action' && request.method === 'POST') {
+        return handleLogAction(request, url, env, ctx);
+      }
+      if (url.pathname === '/api/report/login' && request.method === 'POST') {
+        return handleReportLogin(request, url, env);
+      }
+      if (url.pathname === '/api/report/logout' && request.method === 'POST') {
+        return handleReportLogout(url);
+      }
+      if (url.pathname === '/api/report/stats' && request.method === 'GET') {
+        return handleReportStats(request, url, env);
+      }
+      if (url.pathname === '/api/report/prune' && request.method === 'POST') {
+        return handleReportPrune(request, url, env);
+      }
+
       // 0. WebSocket Upgrade Route
       if (url.pathname === '/api/session-websocket') {
         const sessionId = url.searchParams.get('sessionId') || 'default_user';
@@ -1511,6 +1543,7 @@ export default {
 
       // 1. solve-fba endpoint
       if (url.pathname === '/api/solve-fba' && request.method === 'POST') {
+        recordActionInternal(request, url, env, ctx, 'solve_fba');
         const authHeader = request.headers.get('authorization');
         const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
         const user = token ? await getUserByToken(env.DB, token) : null;
@@ -1929,6 +1962,7 @@ export default {
 
       // 2. Chat AI endpoint
       if (url.pathname === '/api/chat' && request.method === 'POST') {
+        recordActionInternal(request, url, env, ctx, 'ai_chat');
         const authHeader = request.headers.get('authorization');
         const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
         const user = token ? await getUserByToken(env.DB, token) : null;
@@ -1978,9 +2012,9 @@ export default {
           if (guestTotal === alertAt || guestTotal === CHAT_LIMITS.guestTotalPerDay + 1) {
             const pct = guestTotal > CHAT_LIMITS.guestTotalPerDay ? 100 : Math.round(CHAT_LIMITS.guestTotalAlertRatio * 100);
             ctx.waitUntil(sendTelegramNotification(env,
-              `⚠️ <b>Гостевой AI-чат: использовано ${pct}% суточного лимита</b>\n` +
-              `${Math.min(guestTotal, CHAT_LIMITS.guestTotalPerDay)} / ${CHAT_LIMITS.guestTotalPerDay} сообщений за ${day} (UTC).\n` +
-              `Последний IP: <code>${ip}</code>`
+              `⚠️ <b>Guest AI chat: ${pct}% of daily limit used</b>\n` +
+              `${Math.min(guestTotal, CHAT_LIMITS.guestTotalPerDay)} / ${CHAT_LIMITS.guestTotalPerDay} messages on ${day} (UTC).\n` +
+              `Last IP: <code>${ip}</code>`
             ).catch(err => console.error('[Worker] Telegram alert failed:', err)));
           }
           if (guestTotal > CHAT_LIMITS.guestTotalPerDay) {

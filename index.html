@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>ecoli.bio — Interactive Metabolic Simulator &amp; AI Lab</title>
+    <meta property="og:title" content="ecoli.bio — Interactive Metabolic Simulator &amp; AI Lab" />
+    <meta property="og:site_name" content="ecoli.bio" />
+    <meta name="description" content="Interactive E. coli central carbon metabolism simulator (iJO1366) with WebAssembly HiGHS solver, WebGL flux map, and Gemini AI Lab." />
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18261803334"></script>
     <script>
@@ -10,14 +16,11 @@
 
       gtag('config', 'AW-18261803334');
     </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <script>
       if (window.location.hostname === 'www.ecoli.bio') {
         window.location.replace('https://ecoli.bio' + window.location.pathname + window.location.search);
       }
     </script>
-    <title>ecoli.bio | Central Metabolism Lab</title>
     
     <!-- Preload Large Metabolic Map JSON Asset -->
     <link rel="preload" href="/iJO1366.Central metabolism.json" as="fetch" crossorigin />
@@ -1021,5 +1024,6 @@
 
     <!-- Entry Script -->
     <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/telemetry.js?v=1"></script>
   </body>
 </html>
